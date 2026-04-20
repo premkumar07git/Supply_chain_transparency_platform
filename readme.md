@@ -2,53 +2,7 @@ Good — this is the right moment to slow down and make the project rock-solid.
 I’ll give you a clear system structure first, then a long, stage-by-stage explanation of what exactly happens, who does it, what data is stored, and why.
 No blockchain. No hand-waving. Fully explainable.
 
-📌 SYSTEM STRUCTURE (HIGH-LEVEL)
-Supply-Chain-Transparency/
-│
-├── backend/
-│   ├── models/
-│   │   ├── User.js
-│   │   ├── Product.js
-│   │   ├── Transaction.js
-│   │   └── Wallet.js
-│   │
-│   ├── routes/
-│   │   ├── auth.js
-│   │   ├── product.js
-│   │   ├── transaction.js
-│   │   └── wallet.js
-│   │
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── productController.js
-│   │   ├── transactionController.js
-│   │   └── walletController.js
-│   │
-│   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   └── roleMiddleware.js
-│   │
-│   ├── utils/
-│   │   ├── qrGenerator.js
-│   │   └── hashGenerator.js
-│   │
-│   └── server.js
-│
-├── frontend/
-│   ├── components/
-│   │   ├── QRGenerator.jsx
-│   │   ├── QRScanner.jsx
-│   │   ├── Timeline.jsx
-│   │   └── WalletView.jsx
-│   │
-│   ├── pages/
-│   │   ├── FarmerDashboard.jsx
-│   │   ├── TransporterDashboard.jsx
-│   │   ├── RetailerDashboard.jsx
-│   │   ├── ConsumerView.jsx
-│   │   └── AdminDashboard.jsx
-│
-└── README.md
+
 
 🧠 CORE IDEA (BEFORE STAGES)
 
