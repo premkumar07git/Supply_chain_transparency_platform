@@ -1,323 +1,191 @@
-Good — this is the right moment to slow down and make the project rock-solid.
-I’ll give you a clear system structure first, then a long, stage-by-stage explanation of what exactly happens, who does it, what data is stored, and why.
-No blockchain. No hand-waving. Fully explainable.
+# Supply Chain Transparency Platform
+
+A full-stack role-based supply chain tracking system that provides end-to-end product traceability from farmer to consumer.
+
+## Overview
+
+This project helps stakeholders record and verify each product movement in the supply chain.
+Instead of mutable status fields, the backend stores an append-only transaction history for auditability and trust.
+
+## Core Features
+
+- Role-based authentication and authorization (Farmer, Transporter, Wholesaler, Retailer, Admin, Consumer view)
+- Product registration with QR support for tracking
+- Transaction timeline per product (logistics, pricing, quality, ownership flow)
+- Purchase request management
+- Inventory and wallet modules
+- Notification system
+- Public/consumer tracking view
+- Separate backend and frontend codebases for clean deployment
+
+## Tech Stack
+
+### Backend
+
+- Node.js
+- Express
+- MongoDB + Mongoose
+- JWT authentication
+- bcryptjs for password hashing
+
+### Frontend
+
+- React
+- Vite
+- React Router
+- Axios
+
+## Project Structure
+
+```text
+supply/
+|-- backend/
+|   |-- config/
+|   |-- controllers/
+|   |-- middleware/
+|   |-- models/
+|   |-- routes/
+|   |-- utils/
+|   |-- server.js
+|   `-- package.json
+|-- frontend/
+|   |-- src/
+|   |   |-- api/
+|   |   |-- components/
+|   |   |-- context/
+|   |   `-- pages/
+|   `-- package.json
+`-- readme.md
+```
 
+## Architecture Notes
 
+- Backend API is mounted under `/api/*`
+- Frontend consumes API via Axios client
+- CORS is controlled via `FRONTEND_URL`
+- Transaction history is handled as append-only events
 
-🧠 CORE IDEA (BEFORE STAGES)
+## Main Backend Routes
 
-This system works on three principles:
+- `/api/health`
+- `/api/auth`
+- `/api/products`
+- `/api/transactions`
+- `/api/wallet`
+- `/api/inventory`
+- `/api/notifications`
+- `/api/purchase-request`
 
-Role-based actions
-Each stakeholder can only perform actions relevant to their role.
+## Local Setup
 
-Append-only transaction logging
-No record is ever edited or deleted.
-Every update is stored as a new transaction.
+### Prerequisites
 
-QR-based public verification
-A physical QR code links the product to its complete digital history.
+- Node.js 18+
+- npm 9+
+- MongoDB local instance or MongoDB Atlas
 
-This replaces blockchain with engineering discipline.
+### 1. Clone the repository
 
-🧩 DATABASE STRUCTURE (IMPORTANT)
-1️⃣ User Collection
+```bash
+git clone https://github.com/premkumar07git/Supply_chain_transparency_platform.git
+cd Supply_chain_transparency_platform
+```
 
-Stores who the person is and what they’re allowed to do.
+### 2. Setup backend
 
-Fields
+```bash
+cd backend
+npm install
+```
 
-name
+Create `.env` in `backend/`:
 
-email
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=<your_mongodb_connection_string>
+JWT_SECRET=<your_jwt_secret>
+JWT_EXPIRES_IN=7d
+FRONTEND_URL=http://localhost:5173
+```
 
-password (hashed)
+Run backend:
 
-role (Farmer / Transporter / etc.)
+```bash
+npm run dev
+```
 
-👉 Used for authentication & authorization.
+### 3. Setup frontend
 
-2️⃣ Product Collection
+Open a new terminal:
 
-Stores basic product identity (NOT the history).
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-Fields
+Frontend dev server default: `http://localhost:5173`
+Backend default: `http://localhost:5000`
 
-productId (unique)
+## Role Access (Frontend)
 
-productName
+- Farmer dashboard: `/farmer`
+- Transporter dashboard: `/transporter`
+- Wholesaler dashboard: `/wholesaler`
+- Retailer dashboard: `/retailer`
+- Admin dashboard: `/admin`
+- Consumer tracking: `/consumer` and `/track/:productId`
 
-farmerId
+## NPM Scripts
 
-qrCodeUrl
+### Backend
 
-createdAt
+- `npm run dev` - start backend with nodemon
+- `npm start` - start backend with node
 
-👉 Product table is static.
-👉 All changes go to the Transaction table.
+### Frontend
 
-3️⃣ Transaction Collection (MOST IMPORTANT)
+- `npm run dev` - start Vite dev server
+- `npm run build` - create production build
+- `npm run preview` - preview build
+- `npm run lint` - run ESLint
 
-Stores every single event in the supply chain.
+## API Usage Quick Example
 
-Fields
+1. Register or login from `/api/auth`
+2. Use returned JWT in `Authorization: Bearer <token>`
+3. Create products and add transactions based on role
+4. View full product trace through transaction timeline
 
-productId
+## Security and Best Practices
 
-actorRole
+- Never commit real `.env` credentials
+- Rotate JWT and DB secrets if they were ever pushed
+- Restrict CORS origin in production
+- Validate and sanitize all incoming payloads
 
-actionType
+## Deployment Checklist
 
-data (JSON)
+- Set production environment variables
+- Use managed MongoDB with restricted network/IP access
+- Configure HTTPS and reverse proxy (Nginx or cloud equivalent)
+- Build frontend (`npm run build`) and deploy static assets
+- Run backend with a process manager (PM2/systemd/container)
 
-timestamp
+## Troubleshooting
 
-previousHash
+- If frontend cannot reach backend, verify `FRONTEND_URL` and API base URL
+- If MongoDB connection fails, verify `MONGODB_URI` and DB network access
+- If auth fails, check token expiry and `JWT_SECRET`
 
-currentHash
+## Future Improvements
 
-👉 This is your integrity layer.
+- Add automated tests (unit + integration)
+- Add CI/CD pipeline
+- Add API documentation (OpenAPI/Swagger)
+- Add centralized logging and monitoring
 
-4️⃣ Wallet Collection
+## License
 
-Stores payment references and logs.
-
-Fields
-
-userId
-
-paymentMethod (UPI / Bank)
-
-paymentLogs[]
-
-🔄 FULL FLOW — STAGE BY STAGE (DETAILED)
-🟢 STAGE 1: FARMER — PRODUCT CREATION
-What the Farmer Does
-
-Logs into the system.
-
-Adds product details:
-
-Crop name
-
-Batch size
-
-Harvest date
-
-Location
-
-What the Backend Does
-
-Verifies JWT token.
-
-Checks role = Farmer.
-
-Generates:
-
-Unique productId
-
-QR code using productId
-
-Stores product in Product collection.
-
-Transaction Logging
-
-A new transaction is created:
-
-action: "PRODUCT_CREATED"
-
-actor: "Farmer"
-
-data: product info
-
-Hash is generated using SHA-256.
-
-Stored as first transaction (no previous hash).
-
-Why This Matters
-
-Product identity is locked.
-
-QR permanently links physical goods to digital records.
-
-🟡 STAGE 2: TRANSPORTER — LOGISTICS UPDATE
-What the Transporter Does
-
-Scans the QR code.
-
-System extracts productId.
-
-Enters logistics info:
-
-From location
-
-To location
-
-Vehicle number
-
-Time
-
-What the Backend Does
-
-Validates transporter role.
-
-Fetches latest transaction for that product.
-
-Creates a new transaction entry.
-
-Transaction Logging
-
-action: "LOGISTICS_UPDATE"
-
-actor: "Transporter"
-
-previousHash: hash of last transaction
-
-currentHash: hash of new data + previousHash
-
-👉 Chain is formed.
-
-Why This Matters
-
-No one can secretly modify routes or timestamps.
-
-Every movement is permanently visible.
-
-🔵 STAGE 3: WHOLESALER / RETAILER — PRICING UPDATE
-What the User Does
-
-Scans QR.
-
-Adds:
-
-Purchase price
-
-Storage conditions
-
-Selling price
-
-Backend Processing
-
-Role validation.
-
-Data validation.
-
-New transaction entry created.
-
-Transaction Logging
-
-action: "PRICING_UPDATE"
-
-actor: "Retailer"
-
-previousHash linked
-
-New hash generated
-
-Why This Matters
-
-Price inflation becomes visible.
-
-Middlemen exploitation is traceable.
-
-🟣 STAGE 4: CONSUMER — TRANSPARENCY VIEW
-What the Consumer Does
-
-Scans QR (no login).
-
-Views product history.
-
-Backend Response
-
-Fetches:
-
-Product info
-
-All transactions sorted by time
-
-Frontend Displays
-
-Timeline view
-
-Locations
-
-Price changes
-
-Timestamps
-
-Hash verification badges
-
-Why This Matters
-
-Consumer trust increases.
-
-Fake or duplicate products are exposed.
-
-💰 STAGE 5: WALLET & PAYMENT LOGGING
-What Happens
-
-Stakeholders register payment method (UPI / Bank).
-
-Payments happen externally (manual or Razorpay).
-
-Backend Logs
-
-Amount
-
-Sender
-
-Receiver
-
-Product ID
-
-Timestamp
-
-Why This Matters
-
-Payment transparency without crypto.
-
-Farmers can prove when and how much they were paid.
-
-🛡 STAGE 6: ADMIN MONITORING
-Admin Capabilities
-
-View all products.
-
-View all transactions.
-
-Detect missing updates.
-
-Admin Restrictions
-
-Cannot edit or delete transactions.
-
-Why This Matters
-
-Auditability.
-
-Regulatory readiness.
-
-🔐 DATA INTEGRITY WITHOUT BLOCKCHAIN
-
-Each transaction has:
-
-previousHash
-
-currentHash
-
-Any modification breaks the chain.
-
-Tampering is detectable, not hidden.
-
-This is blockchain-inspired, not blockchain-dependent.
-
-🎯 FINAL SUMMARY (USE THIS)
-
-“This system ensures supply chain transparency by storing every product update as an immutable, hash-linked transaction and making the full journey accessible through QR code scanning, without the complexity of blockchain.”
-
-premkumarganesan2005@gmail.com
-premsrm07@gmail.com
-premjothi2005@gmail.com
-
-
-premganesh25032005@gmail.com
+This project is for educational and portfolio use unless a separate license is added.
